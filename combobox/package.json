@@ -39,7 +39,7 @@
         "@schemastud/messages": ">=0.1.0 <1"
     },
     "devDependencies": {
-        "@schemastud/ui": "^0.1.2",
+        "@schemastud/ui": "^0.1.2 || ^0.4.0",
         "@testing-library/dom": "^10.4.1",
         "@testing-library/react": "^16.3.2",
         "@types/react": "^19.0.0",
