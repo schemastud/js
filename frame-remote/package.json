@@ -64,7 +64,7 @@
     },
     "dependencies": {
         "@remote-dom/core": "^1.12.1",
-        "@schemastud/seam": "^0.2.0",
+        "@schemastud/seam": "^0.2.0 || ^0.5.0",
         "quickjs-emscripten": "^0.32.0"
     },
     "devDependencies": {
