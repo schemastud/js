@@ -86,7 +86,7 @@
     "@schemastud/messages": ">=0.1.0 <1"
   },
   "dependencies": {
-    "@schemastud/facets": "^0.2.2",
+    "@schemastud/facets": "^0.2.2 || ^0.3.0",
     "@schemastud/registry": "^0.0.0",
     "@schemastud/seam": "^0.2.2",
     "@schemastud/ui": "^0.1.2"
