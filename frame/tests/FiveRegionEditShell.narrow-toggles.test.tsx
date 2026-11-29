@@ -47,6 +47,16 @@ describe('FiveRegionEditShell narrow drawer toggles (116)', () => {
         }
     });
 
+    it('puts the group on a row of its own, so the host top bar keeps the full width', () => {
+        const hostBar = <div data-testid="host-bar">Opening hours this winter</div>;
+        const { group, getByTestId } = renderNarrow({ topBar: hostBar });
+        const bar = group.parentElement!;
+        expect(bar.getAttribute('data-frame-region')).toBe('top-bar');
+        expect(bar.style.flexWrap).toBe('wrap');
+        expect(group.style.flexBasis).toBe('100%');
+        expect(getByTestId('host-bar').parentElement).toBe(bar);
+    });
+
     it('draws aria-expanded="true" distinctly from the closed state', () => {
         const { toggle } = renderNarrow();
         const closed = toggle('palette').getAttribute('style');

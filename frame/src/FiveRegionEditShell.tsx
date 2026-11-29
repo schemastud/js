@@ -25,8 +25,9 @@ const CANVAS_STYLE = { flex: '1 1 auto', minWidth: 0, overflow: 'auto' } as cons
 const INSPECTOR_STYLE = { flex: '0 0 280px', borderLeft: '1px solid var(--stud-line)' } as const;
 const BAR_STYLE = { padding: '6px 12px', borderBottom: '1px solid var(--stud-line)' } as const;
 const STATUS_STYLE = { padding: '4px 12px', borderTop: '1px solid var(--stud-line)', fontSize: 12, color: 'var(--stud-ink-muted)' } as const;
-// 116: the narrow drawer toggles are one spaced pair that never splits; the top bar wraps the pair as a unit.
-const DRAWER_TOGGLES_STYLE = { display: 'inline-flex', flexWrap: 'nowrap', gap: 6 } as const;
+// 116: the narrow drawer toggles are one spaced pair that never splits, on a row of their own (flexBasis 100% in the
+// wrapping top bar), so the host's top-bar content keeps the full width instead of shrinking beside the pair.
+const DRAWER_TOGGLES_STYLE = { display: 'inline-flex', flexWrap: 'nowrap', flexBasis: '100%', gap: 6 } as const;
 const DRAWER_TOGGLE_STYLE: CSSProperties = {
     minHeight: 44,
     padding: '4px 12px',
