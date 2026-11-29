@@ -25,6 +25,26 @@ const CANVAS_STYLE = { flex: '1 1 auto', minWidth: 0, overflow: 'auto' } as cons
 const INSPECTOR_STYLE = { flex: '0 0 280px', borderLeft: '1px solid var(--stud-line)' } as const;
 const BAR_STYLE = { padding: '6px 12px', borderBottom: '1px solid var(--stud-line)' } as const;
 const STATUS_STYLE = { padding: '4px 12px', borderTop: '1px solid var(--stud-line)', fontSize: 12, color: 'var(--stud-ink-muted)' } as const;
+// 116: the narrow drawer toggles are one spaced pair that never splits; the top bar wraps the pair as a unit.
+const DRAWER_TOGGLES_STYLE = { display: 'inline-flex', flexWrap: 'nowrap', gap: 6 } as const;
+const DRAWER_TOGGLE_STYLE: CSSProperties = {
+    minHeight: 44,
+    padding: '4px 12px',
+    border: '1px solid var(--stud-line)',
+    borderRadius: 4,
+    background: 'var(--stud-surface)',
+    color: 'var(--stud-ink)',
+    font: 'inherit',
+    cursor: 'pointer',
+};
+// Open is drawn by more than colour: an accent border, tint and weight.
+const DRAWER_TOGGLE_OPEN_STYLE: CSSProperties = {
+    ...DRAWER_TOGGLE_STYLE,
+    border: '1px solid var(--stud-accent)',
+    background: 'var(--stud-accent-tint)',
+    color: 'var(--stud-accent-deep)',
+    fontWeight: 600,
+};
 
 export interface FiveRegionEditShellProps {
     /** The resolved form schema the editor widget mounts over. */
@@ -54,6 +74,14 @@ export interface FiveRegionEditShellProps {
     sourceToggle?: boolean;
     /** Force a responsive collapse level (0/1/2); otherwise derived from width (ED-11). */
     collapseLevel?: CollapseLevel;
+    /**
+     * The host's own name for the palette region, already translated and as it reads mid-sentence ('media library').
+     * Names the narrow drawer toggle and the level-1 rail ("Open media library"); omitted or empty, they read
+     * "Open block palette".
+     */
+    paletteLabel?: string;
+    /** The host's own name for the inspector region, as `paletteLabel`; omitted or empty, "Open inspector". */
+    inspectorLabel?: string;
 }
 
 export function FiveRegionEditShell({
@@ -70,8 +98,19 @@ export function FiveRegionEditShell({
     onSave,
     sourceToggle = true,
     collapseLevel,
+    paletteLabel,
+    inspectorLabel,
 }: FiveRegionEditShellProps) {
     const { t } = useFrameMessages();
+    // 116: a host-named region reads "Open :name"/"Close :name"; an unnamed one keeps frame's own lines.
+    const paletteToggleText = (open: boolean) =>
+        paletteLabel
+            ? t(open ? 'schemastud-frame::messages.region.close' : 'schemastud-frame::messages.region.open', { name: paletteLabel })
+            : open ? t("schemastud-frame::messages.close_block_palette") : t("schemastud-frame::messages.open_block_palette");
+    const inspectorToggleText = (open: boolean) =>
+        inspectorLabel
+            ? t(open ? 'schemastud-frame::messages.region.close' : 'schemastud-frame::messages.region.open', { name: inspectorLabel })
+            : open ? t("schemastud-frame::messages.close_inspector") : t("schemastud-frame::messages.open_inspector");
     // The one mount both the canvas widget and the inspector share.
     const mount = useEditShellMountController();
     // The editor always opens in Rich; Source is an opt-in view.
@@ -227,15 +266,16 @@ export function FiveRegionEditShell({
                         </span>
                     )}
                     {narrow && (
-                        <span data-frame-region="drawer-toggles" role="group" aria-label={t("schemastud-frame::messages.editor_panels")}>
+                        <span data-frame-region="drawer-toggles" role="group" aria-label={t("schemastud-frame::messages.editor_panels")} style={DRAWER_TOGGLES_STYLE}>
                             <button
                                 type="button"
                                 ref={paletteToggleRef}
                                 aria-controls={paletteRegionId}
                                 aria-expanded={paletteOpen}
                                 onClick={togglePalette}
+                                style={paletteOpen ? DRAWER_TOGGLE_OPEN_STYLE : DRAWER_TOGGLE_STYLE}
                             >
-                                {paletteOpen ? t("schemastud-frame::messages.close_block_palette") : t("schemastud-frame::messages.open_block_palette")}
+                                {paletteToggleText(paletteOpen)}
                             </button>
                             <button
                                 type="button"
@@ -243,8 +283,9 @@ export function FiveRegionEditShell({
                                 aria-controls={inspectorRegionId}
                                 aria-expanded={inspectorOpen}
                                 onClick={toggleInspector}
+                                style={inspectorOpen ? DRAWER_TOGGLE_OPEN_STYLE : DRAWER_TOGGLE_STYLE}
                             >
-                                {inspectorOpen ? t("schemastud-frame::messages.close_inspector") : t("schemastud-frame::messages.open_inspector")}
+                                {inspectorToggleText(inspectorOpen)}
                             </button>
                         </span>
                     )}
@@ -262,7 +303,7 @@ export function FiveRegionEditShell({
                             <button
                                 type="button"
                                 ref={paletteToggleRef}
-                                aria-label={paletteOpen ? t("schemastud-frame::messages.close_block_palette") : t("schemastud-frame::messages.open_block_palette")}
+                                aria-label={paletteToggleText(paletteOpen)}
                                 aria-controls={paletteRegionId}
                                 aria-expanded={paletteOpen}
                                 onClick={togglePalette}

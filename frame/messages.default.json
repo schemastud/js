@@ -158,6 +158,8 @@
         "schemastud-frame::messages.kind.section": "{1} :label, :shownCount resource|[0,*] :label, :shownCount resources",
         "schemastud-frame::messages.kind.section_picked": "{1} :label, :shownCount resource, has a pick|[0,*] :label, :shownCount resources, has a pick",
         "schemastud-frame::messages.actions.confirm": ":label?",
+        "schemastud-frame::messages.region.open": "Open :name",
+        "schemastud-frame::messages.region.close": "Close :name",
         "schemastud-frame::messages.status.nodes": "{1} :shownCount node|[0,*] :shownCount nodes",
         "schemastud-frame::messages.status.required_progress": "{1} :total required (:filled of :total)|[0,*] :total required (:filled of :total)",
         "schemastud-frame::messages.status.grammar_valid": "grammar ✓ valid",
@@ -169,5 +171,9 @@
         "schemastud-frame::messages.trend.one_forecast": "{1} :label: :shownCount period, :period: :value (forecast).|[0,*] :label: :shownCount periods, :period: :value (forecast).",
         "schemastud-frame::messages.trend.span": "{1} :label: :shownCount period, :first to :last.|[0,*] :label: :shownCount periods, :first to :last.",
         "schemastud-frame::messages.trend.span_forecast": "{1} :label: :shownCount period, :first to :last; :forecast forecast from :forecastFrom.|[0,*] :label: :shownCount periods, :first to :last; :forecast forecast from :forecastFrom."
+    },
+    "notes": {
+        "schemastud-frame::messages.region.open": "Button that opens an editor panel. :name is the host's own, already-translated name for the panel, as it reads mid-sentence (e.g. \"media library\"). Use :Name where your word order puts it first.",
+        "schemastud-frame::messages.region.close": "Button that closes an editor panel. :name is the host's own, already-translated name for the panel, as it reads mid-sentence (e.g. \"media library\"). Use :Name where your word order puts it first."
     }
 }
