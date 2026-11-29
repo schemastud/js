@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import * as React from 'react';
 import { SidebarContent, scrollHintMask, useScrollHint, type ScrollHintAxis } from '../src/index';
@@ -103,5 +103,37 @@ describe('[281] SidebarContent', () => {
         const ref = React.createRef<HTMLDivElement>();
         render(<SidebarContent data-testid="rail" ref={ref} />);
         expect(ref.current).toBe(screen.getByTestId('rail'));
+    });
+
+    it('runs a callback ref’s returned cleanup on unmount (React 19), not a null call, and detaches the hint', () => {
+        const calls: Array<HTMLDivElement | null> = [];
+        const cleanup = vi.fn();
+        const ref = (node: HTMLDivElement | null) => {
+            calls.push(node);
+
+            return cleanup;
+        };
+        const { unmount } = render(<SidebarContent data-testid="rail" ref={ref} />);
+        const el = screen.getByTestId('rail') as HTMLDivElement;
+        geometry(el, { scroll: 900, client: 560, offset: 0 });
+        expect(el.getAttribute('data-scroll-hint')).toBe('end');
+        unmount();
+        expect(cleanup).toHaveBeenCalledTimes(1);
+        expect(calls).toEqual([el]);
+        expect(el.hasAttribute('data-scroll-hint')).toBe(false);
+    });
+
+    it('calls a callback ref that returns nothing with null on unmount, and clears an object ref', () => {
+        const calls: Array<HTMLDivElement | null> = [];
+        const objectRef = React.createRef<HTMLDivElement>();
+        const first = render(<SidebarContent data-testid="rail" ref={(node) => void calls.push(node)} />);
+        const el = screen.getByTestId('rail');
+        first.unmount();
+        expect(calls).toEqual([el, null]);
+
+        const second = render(<SidebarContent data-testid="rail" ref={objectRef} />);
+        expect(objectRef.current).toBe(screen.getByTestId('rail'));
+        second.unmount();
+        expect(objectRef.current).toBeNull();
     });
 });
