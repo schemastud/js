@@ -57,7 +57,8 @@ describe('[281] useScrollHint', () => {
     });
 
     it('draws nothing on a container that cannot scroll (overflow hidden, as the icon-collapsed rail is)', () => {
-        render(<Probe style={{ overflow: 'hidden' }} />);
+        // The longhand, as a browser computes it from the rail's `overflow-hidden`; jsdom does not expand the shorthand.
+        render(<Probe style={{ overflowY: 'hidden' }} />);
         const el = screen.getByTestId('probe');
         geometry(el, { scroll: 900, client: 300, offset: 0 });
         expect(el.hasAttribute('data-scroll-hint')).toBe(false);

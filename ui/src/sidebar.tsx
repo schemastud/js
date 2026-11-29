@@ -6,6 +6,7 @@ import * as React from 'react';
 
 import { Button } from './button';
 import { Input } from './input';
+import { useScrollHint } from './scroll-hint';
 import { Separator } from './separator';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from './sheet';
 import { Skeleton } from './skeleton';
@@ -351,9 +352,21 @@ function SidebarSeparator({ className, ...props }: React.ComponentProps<typeof S
     );
 }
 
-function SidebarContent({ className, ...props }: React.ComponentProps<'div'>) {
+function SidebarContent({ className, ref, ...props }: React.ComponentProps<'div'>) {
+    // A rail cut by a short viewport fades at the cut, so the user can tell there is more (launch 281).
+    const hintRef = useScrollHint<HTMLDivElement>('y');
+    const setRef = React.useCallback(
+        (node: HTMLDivElement | null) => {
+            hintRef(node);
+            if (typeof ref === 'function') ref(node);
+            else if (ref) ref.current = node;
+        },
+        [hintRef, ref],
+    );
+
     return (
         <div
+            ref={setRef}
             data-slot="sidebar-content"
             data-sidebar="content"
             className={cn(

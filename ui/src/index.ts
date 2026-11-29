@@ -83,6 +83,7 @@ export { Separator } from './separator';
 export { Skeleton } from './skeleton';
 export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from './tooltip';
 export { useIsMobile } from './use-mobile';
+export { useScrollHint, scrollHintMask, type ScrollHint, type ScrollHintAxis } from './scroll-hint';
 export {
     Sidebar,
     SidebarContent,

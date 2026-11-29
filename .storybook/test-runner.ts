@@ -54,6 +54,8 @@ const config: TestRunnerConfig = {
             'frame-fiveregioneditshell--responsive-level-one-boundary': { width: 640, height: 844 },
             'frame-fiveregioneditshell--responsive-level-two-boundary': { width: 639, height: 844 },
             'frame-fiveregioneditshell--responsive-wide': { width: 1440, height: 900 },
+            // launch 281: a rail with more items than fit, cut at a 720px viewport, shows its scroll hint.
+            'foundation-sidebar--rail-cut-at-720': { width: 1280, height: 720 },
         };
         const viewportSize = responsiveViewports[context.id];
         if (viewportSize) {
