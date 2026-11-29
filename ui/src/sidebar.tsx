@@ -355,11 +355,29 @@ function SidebarSeparator({ className, ...props }: React.ComponentProps<typeof S
 function SidebarContent({ className, ref, ...props }: React.ComponentProps<'div'>) {
     // A rail cut by a short viewport fades at the cut, so the user can tell there is more (launch 281).
     const hintRef = useScrollHint<HTMLDivElement>('y');
+    const detach = React.useRef<(() => void) | null>(null);
     const setRef = React.useCallback(
         (node: HTMLDivElement | null) => {
+            // React 18 detaches with a null call; React 19 runs the cleanup returned below instead. Both land here once.
+            detach.current?.();
+            detach.current = null;
+            if (!node) return;
+
             hintRef(node);
-            if (typeof ref === 'function') ref(node);
-            else if (ref) ref.current = node;
+            const callerCleanup = typeof ref === 'function' ? ref(node) : undefined;
+            if (ref && typeof ref !== 'function') ref.current = node;
+            detach.current = () => {
+                hintRef(null);
+                // A callback ref that returned a cleanup gets that cleanup, not a null call (React 19's contract).
+                if (typeof callerCleanup === 'function') callerCleanup();
+                else if (typeof ref === 'function') ref(null);
+                else if (ref) ref.current = null;
+            };
+
+            return () => {
+                detach.current?.();
+                detach.current = null;
+            };
         },
         [hintRef, ref],
     );
