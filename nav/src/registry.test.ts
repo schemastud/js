@@ -157,4 +157,26 @@ describe('navTrail — breadcrumb derivation', () => {
         expect(navTrail(tree, '/docs/build')).toBeNull();
         expect(navTrail(tree, undefined)).toBeNull();
     });
+
+    // frame-foundation 71: the breadcrumb shows the same group display label as the rail (70's groupLabel).
+    it('a groupLabel changes the group crumb labels only; hrefs, the page crumb and the track stay raw', () => {
+        const label = (group: string) => (group === 'Onboarding' ? 'Primeros pasos' : `«${group}»`);
+        const trail = navTrail(tree, '/docs/build/config', label);
+        expect(trail?.group).toEqual({
+            label: 'Primeros pasos',
+            current: '/docs/build/setup',
+            siblings: [
+                { label: 'Primeros pasos', href: '/docs/build/setup' },
+                { label: '«Guides»', href: '/docs/build/getting-started' },
+            ],
+        });
+        expect(trail?.trackKey).toBe('build');
+        expect(trail?.page).toEqual(navTrail(tree, '/docs/build/config')?.page);
+    });
+
+    it('without a groupLabel the trail is unchanged (the raw key is the label)', () => {
+        expect(navTrail(tree, '/docs/build/config', (g) => g)).toEqual(navTrail(tree, '/docs/build/config'));
+        expect(navTrail(tree, '/docs/build/config')?.group?.label).toBe('Onboarding');
+        expect(navTrail(tree, '/docs/build', () => 'unused')).toBeNull();
+    });
 });

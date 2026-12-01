@@ -227,8 +227,15 @@ const leadHref = (group: NavGroup): string | undefined =>
 
 /**
  * Derive the breadcrumb trail (track → group → page) for `href` from a composed nav tree.
+ * `groupLabel` maps a group key to its display label, as `<ExpandableNav groupLabel>` does for
+ * the rail; it applies to the group crumb and its switcher siblings' labels only, and every
+ * href stays on the raw tree (frame-foundation 71).
  */
-export function navTrail(tree: NavTrack[], href?: string): NavTrail {
+export function navTrail(
+    tree: NavTrack[],
+    href?: string,
+    groupLabel: (group: string) => string = (g) => g,
+): NavTrail {
     if (!href) {
         return null;
     }
@@ -244,7 +251,7 @@ export function navTrail(tree: NavTrack[], href?: string): NavTrail {
             const groupSiblings: NavCrumbSibling[] = track.groups
                 .map((g) => {
                     const lead = leadHref(g);
-                    return lead ? { label: g.group, href: lead } : null;
+                    return lead ? { label: groupLabel(g.group), href: lead } : null;
                 })
                 .filter((s): s is NavCrumbSibling => s !== null);
 
@@ -255,7 +262,7 @@ export function navTrail(tree: NavTrack[], href?: string): NavTrail {
             return {
                 trackKey: track.track,
                 group: {
-                    label: group.group,
+                    label: groupLabel(group.group),
                     current: leadHref(group) ?? href,
                     siblings: groupSiblings,
                 },
