@@ -86,17 +86,17 @@
     "@schemastud/messages": ">=0.1.0 <1"
   },
   "dependencies": {
-    "@schemastud/facets": "^0.2.2",
-    "@schemastud/registry": "^0.0.0",
-    "@schemastud/seam": "^0.2.2",
-    "@schemastud/ui": "^0.1.2"
+    "@schemastud/facets": "github:schemastud/js#0ab74e7b908e9068bf1ad0ee2ea18318bc31b378&path:/facets",
+    "@schemastud/registry": "github:schemastud/js#a50cd2805f696b59cbe4882e22df40c7149666e2&path:/registry",
+    "@schemastud/seam": "github:schemastud/js#0eca2ac91985dfdc546848870fd0cfb16c54b498&path:/seam",
+    "@schemastud/ui": "github:schemastud/js#bfd2360816396f313a5e205759a9c1cf541daa1f&path:/ui"
   },
   "devDependencies": {
     "@rjsf/core": "~6.6.2",
     "@rjsf/shadcn": "~6.6.2",
     "@rjsf/utils": "~6.6.2",
     "@rjsf/validator-ajv8": "~6.6.2",
-    "@schemastud/combobox": "*",
+    "@schemastud/combobox": "github:schemastud/js#a0d285113e3dc8c3e757392466ec019838d7f90b&path:/combobox",
     "@tanstack/react-query": "^5.62.0",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/react": "^16.3.2",
@@ -111,7 +111,7 @@
     "typescript": "^5.7.0",
     "vitest": "^4.1.10",
     "zustand": "^5.0.14",
-    "@schemastud/messages": ">=0.1.0 <1"
+    "@schemastud/messages": "github:schemastud/js#11040a803685553f7bdf042de7948c963c5c36f5&path:/messages"
   },
   "bin": {
     "frame-vocabulary": "bin/frame-vocabulary.mjs"
