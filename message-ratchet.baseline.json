@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "scanner": 3,
+  "scanner": 4,
   "counts": {
     "@schemastud/ui": 0,
     "@schemastud/blockdoc": 0,

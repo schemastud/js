@@ -8,7 +8,7 @@ import { readFileSync, readdirSync, statSync, existsSync, writeFileSync } from '
 import { resolve, dirname, relative, extname } from 'node:path';
 import ts from 'typescript';
 
-const displayProps = new Set(['title', 'label', 'placeholder', 'description', 'aria-label', 'aria-description', 'alt', 'emptyText', 'emptyMessage', 'loadingText', 'submitText', 'message', 'helperText', 'tooltip', 'header', 'triggerLabel', 'saveLabel', 'savingLabel', 'cancelLabel', 'confirmLabel', 'children', 'heading', 'subtitle', 'text', 'content', 'caption', 'hint', 'emptyState', 'aria-valuetext', 'aria-roledescription', 'aria-placeholder']);
+const displayProps = new Set(['title', 'label', 'placeholder', 'description', 'aria-label', 'aria-description', 'alt', 'emptyText', 'emptyMessage', 'loadingText', 'submitText', 'message', 'helperText', 'tooltip', 'header', 'triggerLabel', 'saveLabel', 'savingLabel', 'cancelLabel', 'confirmLabel', 'children', 'heading', 'subtitle', 'text', 'content', 'caption', 'hint', 'emptyState', 'aria-valuetext', 'aria-roledescription', 'aria-placeholder', 'singularLabel', 'pluralLabel']);
 const excluded = /(^|\/)(?:tests?|testing|__tests__|__fixtures__|fixtures|stories|generated|node_modules|vendor|dist|build|coverage|\.git)(\/|$)|\.(?:test|spec|stories|story|d)\.[cm]?[jt]sx?$|(?:story-harness|fixtures)\.[jt]sx?$/;
 const sourceExtensions = new Set(['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts', '.mjs', '.cjs']);
 const hasCopy = text => /\p{L}/u.test(text);
@@ -24,9 +24,10 @@ const contentExpression = text => /[*+?]/.test(text) && /^\s*(?:[a-z_][\w-]*[*+?
  * The census's version. A baseline records the scanner that measured it; a count rise under a different scanner is a
  * widening to re-measure, never "display copy increased". 2 adds notifier calls, helpers called in a sink, constant
  * lookups, mapped literals and opt-in error classes. 3 adds string defaults on parameters and destructured bindings
- * that reach a sink, in their own function or one hop into a component of the same file (frame-foundation 68).
+ * that reach a sink, in their own function or one hop into a component of the same file (frame-foundation 68). 4 adds
+ * `singularLabel` and `pluralLabel` to the display names (frame-foundation 73).
  */
-export const SCANNER = 3;
+export const SCANNER = 4;
 /** Notifier callees whose first argument (and an object argument's `description`) is display copy. `x.*` is any method of x. */
 export const DEFAULT_NOTIFIERS = ['toast', 'toast.success', 'toast.error', 'toast.info', 'toast.warning', 'toast.message', 'toast.loading', 'notify', 'notifier.*'];
 /** Shapes that reach the screen but this census does not follow. Printed on every PASS and FAIL; mirrored in the README. */

@@ -115,7 +115,7 @@ name such as `notify` matches any function called `notify`, whatever it does. Op
 `"errorClasses"` lists error classes whose constructor's first argument is display copy
 (default none).
 
-The baseline is `{ "version": 1, "scanner": 2, "counts": { "package-name": 0 } }`. `scanner`
+The baseline is `{ "version": 1, "scanner": 4, "counts": { "package-name": 0 } }`. `scanner`
 names the census that measured it (a baseline without one was measured by scanner 1).
 A baseline from a different scanner fails the comparison with "scanner widened:
 re-measure with --write", whether or not a count rose, never "display copy increased";
@@ -135,7 +135,9 @@ keys never count), and opted-in error classes, and (scanner 3) the string defaul
 parameter or destructured binding whose name reaches a sink, in its own function or passed
 by name to a component of the same file that renders that prop (one hop: `navLabel =
 'Account'` rendered as `label={navLabel}` counts; a default that only reaches `className`
-or `variant` does not). In a `content` sink only, a ProseMirror
+or `variant` does not), and (scanner 4) `singularLabel` and `pluralLabel` as display
+names, so a resource's `singularLabel: 'link'` counts (a `singularKey` or `pluralKey`
+does not). In a `content` sink only, a ProseMirror
 content expression (lowercase node/group names with `|`, `()`, `{n,m}` and at least one
 `*`, `+` or `?`, such as `inline*`) is technical. Literal
 substitutions in message calls are also checked. Technical attributes, type

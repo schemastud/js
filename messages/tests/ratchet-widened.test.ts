@@ -144,6 +144,18 @@ const sinks: { name: string; files: Record<string, string>; counts: string[]; mi
         // A literal passed to another component stays unscanned shape (c); only a passed default counts.
         misses: ['compact', 'Imported copy', 'Literal to a component', 'lg'],
     },
+    {
+        // frame-foundation 73: calcucrypt's sitemap resource (laravel-satellite-starter 956c3b8
+        // sitemap-resource.tsx:94) names its record "link"; scanner 3 missed it.
+        name: '7. a singularLabel or pluralLabel is a display name',
+        files: { 'resource.tsx': [
+            'export const resource = { singularLabel: "link", pluralLabel: "links", singularKey: "sitemap-link", pluralKey: "sitemap_links", pluralRule: "other" };',
+            'export const Picker = () => <Choose singularLabel="record" pluralLabel="records" singularSlug="record-row" />;',
+            'export function Count({ singularLabel = "item", pluralLabel = "items" }: P) { return null; }',
+        ].join('\n') },
+        counts: ['link', 'links', 'record', 'records', 'item', 'items'],
+        misses: ['sitemap-link', 'sitemap_links', 'other', 'record-row'],
+    },
 ];
 
 describe('the widened census', () => {
@@ -177,7 +189,7 @@ describe('the widened census', () => {
         const remeasured = run(root, '--write');
         expect(remeasured.status, remeasured.stderr).toBe(0);
         expect(JSON.parse(remeasured.stdout).remeasured).toEqual({ fixture: { from: 1, to: 2 } });
-        expect(JSON.parse(readFileSync(join(root, 'baseline.json'), 'utf8'))).toEqual({ version: 1, scanner: 3, counts: { fixture: 2 } });
+        expect(JSON.parse(readFileSync(join(root, 'baseline.json'), 'utf8'))).toEqual({ version: 1, scanner: 4, counts: { fixture: 2 } });
         expect(run(root).status).toBe(0);
     });
 
@@ -187,19 +199,33 @@ describe('the widened census', () => {
         writeFileSync(join(root, 'baseline.json'), JSON.stringify({ version: 1, counts: { fixture: 1 } }));
         const unchanged = run(root);
         expect(unchanged.status).toBe(1);
-        expect(unchanged.stderr).toContain('scanner widened: re-measure with --write (baseline scanner 1, scanner 3)');
+        expect(unchanged.stderr).toContain('scanner widened: re-measure with --write (baseline scanner 1, scanner 4)');
         expect(run(root, '--write').status).toBe(0);
-        expect(JSON.parse(readFileSync(join(root, 'baseline.json'), 'utf8')).scanner).toBe(3);
+        expect(JSON.parse(readFileSync(join(root, 'baseline.json'), 'utf8')).scanner).toBe(4);
         expect(run(root).status).toBe(0);
     });
 
-    it('a scanner-2 baseline asks for a re-measure under scanner 3 (frame-foundation 68)', () => {
+    it('a scanner-3 baseline asks for a re-measure under scanner 4 (frame-foundation 73)', () => {
+        const root = fixture();
+        writeFileSync(join(root, 'src/view.tsx'), 'export const resource = { title: "Sitemap link", singularLabel: "link" };');
+        writeFileSync(join(root, 'baseline.json'), JSON.stringify({ version: 1, scanner: 3, counts: { fixture: 1 } }));
+        const widened = run(root);
+        expect(widened.status).toBe(1);
+        expect(widened.stderr).toContain('scanner widened: re-measure with --write (baseline scanner 3, scanner 4)');
+        expect(widened.stderr).not.toContain('display copy increased');
+        const remeasured = run(root, '--write');
+        expect(remeasured.status, remeasured.stderr).toBe(0);
+        expect(JSON.parse(remeasured.stdout).remeasured).toEqual({ fixture: { from: 1, to: 2 } });
+        expect(run(root).status).toBe(0);
+    });
+
+    it('a scanner-2 baseline asks for a re-measure under scanner 4 (frame-foundation 68)', () => {
         const root = fixture();
         writeFileSync(join(root, 'src/view.tsx'), 'export const View = ({ heading2 = "Shown default" }) => <p>{heading2}</p>;');
         writeFileSync(join(root, 'baseline.json'), JSON.stringify({ version: 1, scanner: 2, counts: { fixture: 0 } }));
         const widened = run(root);
         expect(widened.status).toBe(1);
-        expect(widened.stderr).toContain('scanner widened: re-measure with --write (baseline scanner 2, scanner 3)');
+        expect(widened.stderr).toContain('scanner widened: re-measure with --write (baseline scanner 2, scanner 4)');
         expect(widened.stderr).not.toContain('display copy increased');
         const remeasured = run(root, '--write');
         expect(remeasured.status, remeasured.stderr).toBe(0);
