@@ -6,7 +6,10 @@
 // error, an invalid --widgets function, or an invalid --readers map of wire keys to reader functions.
 //
 // A --widgets or --readers value that starts with ./, ../ or /, or names an existing file relative to cwd, is a source module
-// and loads through the host's own Vite. Anything else is a package specifier. Vite and every package go through
+// and loads through the host's own Vite: its vite.config's aliases, resolve and define, with none of its plugins (a plugin
+// may refuse a dev server, as laravel-vite-plugin does under CI), plus tsconfig `paths`. A plugin-supplied virtual module,
+// loader or alias that tsconfig `paths` does not also name is outside the source-module contract: put a module that needs
+// one behind a package specifier. Anything else is a package specifier. Vite and every package go through
 // ONE resolver, resolveFromHost: the host's node_modules chain and the package's `exports`, taking `import`, then
 // `node`, then `default`, as the host's own `import` would (Node 22.13, no flags).
 import { existsSync, readFileSync } from 'node:fs';
@@ -164,11 +167,18 @@ function hostLoader(cwd) {
                     code: error.code,
                 });
             }
+            // The host's own config file, minus every plugin; an alias a plugin supplied comes back from tsconfig `paths`.
+            const loaded = await viteModule.loadConfigFromFile({ command: 'serve', mode: 'development' }, undefined, cwd, 'error');
+            const hostConfig = loaded?.config ?? {};
             vite = await viteModule.createServer({
+                ...hostConfig,
+                configFile: false,
+                plugins: [],
                 root: cwd,
                 appType: 'custom',
                 logLevel: 'error',
                 server: { middlewareMode: true, hmr: false },
+                resolve: { ...hostConfig.resolve, tsconfigPaths: true },
             });
         }
         return vite.ssrLoadModule(resolve(cwd, spec));
