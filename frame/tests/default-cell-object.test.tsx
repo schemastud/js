@@ -4,9 +4,15 @@ import { ShadcnCell } from '../src/shadcn/list-slots';
 
 afterEach(cleanup);
 
-it('renders the plan name in the generic tenants Plan cell', () => {
+it.each([
+    [{ id: 'pro', name: 'Pro' }, 'Pro'],
+    [{ name: 7 }, '7'],
+    [{ name: false }, 'false'],
+    [{ id: 'pro', title: 'Pro' }, '[object Object]'],
+    [{ name: { text: 'Pro' } }, '[object Object]'],
+])('renders a scalar plan name in the generic tenants Plan cell (%j)', (plan, expected) => {
     const column = { field: 'commerce.plan', header: 'Plan' };
-    const record = { commerce: { plan: { id: 'pro', name: 'Pro' } } };
+    const record = { commerce: { plan } };
 
     render(
         <table>
@@ -18,5 +24,5 @@ it('renders the plan name in the generic tenants Plan cell', () => {
         </table>,
     );
 
-    expect(screen.getByRole('cell').textContent).toBe('Pro');
+    expect(screen.getByRole('cell').textContent).toBe(expected);
 });

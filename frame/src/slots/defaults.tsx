@@ -154,7 +154,16 @@ export function DefaultCell({ column, record }: CellSlotProps) {
     // An enum value shows by its label (frame-foundation 76); a value outside the map shows raw.
     const raw = String(value);
     const label = column.enumLabels && Object.hasOwn(column.enumLabels, raw) ? column.enumLabels[raw] : undefined;
-    return <>{label ?? raw}</>;
+    if (label !== undefined) return <>{label}</>;
+
+    if (typeof value === 'object' && !Array.isArray(value) && Object.hasOwn(value, 'name')) {
+        const { name } = value as { name: unknown };
+        if (typeof name === 'string' || typeof name === 'number' || typeof name === 'boolean') {
+            return <>{String(name)}</>;
+        }
+    }
+
+    return <>{raw}</>;
 }
 
 export function DefaultEmpty() {
